@@ -15,7 +15,7 @@ Caelestia already ships great scheme management commands, but the toggle workflo
 
 `caelestia-catcolors` removes that friction.
 
-It remembers the last non-dynamic scheme you used and treats the selected dynamic profile as a reversible toggle target.
+It remembers the last non-dynamic scheme you used and restores it whenever the current scheme is any dynamic scheme.
 
 ## How it works
 
@@ -23,10 +23,8 @@ On every run the script does the following:
 
 1. Calls `caelestia scheme get`
 2. Parses the active `name`, `flavour`, `mode`, and `variant`
-3. Checks the configured dynamic profile from the config file
-4. If you are on a non-dynamic scheme, it saves that scheme to a state file and switches to the configured dynamic profile
-5. If you are already on that exact dynamic profile, it restores the saved non-dynamic scheme
-6. If you are on a different dynamic profile, it switches to the configured one without overwriting the saved static scheme
+3. If the current scheme name is not `dynamic`, it saves that exact scheme to the state file and switches to the configured dynamic profile
+4. If the current scheme name is `dynamic`, it restores the saved scheme from the state file directly
 
 The restore step always uses explicit long flags:
 
@@ -43,7 +41,7 @@ caelestia scheme set --name ... --flavour ... --mode ... --variant ...
 - XDG-friendly config and state paths
 - Multiple dynamic profiles in one config
 - Explicit, readable CLI commands and error messages
-- Safe restore behavior for the last non-dynamic scheme
+- Restore always comes from the saved state file, not from comparing dynamic profiles
 
 ## Requirements
 
@@ -261,8 +259,9 @@ caelestia-catcolors --help
 2. You run `caelestia-catcolors`
 3. The script saves `rosepine/main/dark/tonalspot`
 4. It applies your configured dynamic profile
-5. You run `caelestia-catcolors` again
-6. The script restores `rosepine/main/dark/tonalspot`
+5. Later, your current scheme is still any `dynamic/...` scheme
+6. You run `caelestia-catcolors` again
+7. The script restores `rosepine/main/dark/tonalspot` from the saved state file
 
 ## State file
 
@@ -287,4 +286,4 @@ The script exits with a clear error message when:
 - the config file contains invalid JSON
 - required config fields are missing
 - the requested profile does not exist
-- the current scheme matches the configured dynamic profile but no saved non-dynamic scheme exists yet
+- the current scheme is dynamic but no saved non-dynamic scheme exists yet

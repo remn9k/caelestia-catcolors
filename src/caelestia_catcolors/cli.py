@@ -307,34 +307,25 @@ def is_dynamic_scheme(scheme: Scheme) -> bool:
 
 def toggle_scheme(config: Config, state_path: Path, requested_profile: str | None) -> str:
     """Run the toggle operation and return a user-facing status message."""
-    profile_name, dynamic_target = config.resolve_profile(requested_profile)
     current = get_current_scheme()
 
-    if current == dynamic_target:
+    if is_dynamic_scheme(current):
         if not state_path.exists():
             raise CatcolorsError(
-                f"Current scheme already matches '{profile_name}', but no saved scheme "
-                f"was found at {state_path}"
+                f"Current scheme is dynamic, but no saved scheme was found at {state_path}"
             )
 
         saved_scheme = load_saved_scheme(state_path)
         apply_scheme(saved_scheme)
         return f"Restored saved scheme: {saved_scheme.short_label()}"
 
-    if not is_dynamic_scheme(current):
-        save_scheme(state_path, current)
-        saved_message = f"Saved current scheme: {current.short_label()}"
-    else:
-        saved_message = (
-            "Current scheme is another dynamic profile, so the saved non-dynamic scheme "
-            "was left unchanged."
-        )
-
+    profile_name, dynamic_target = config.resolve_profile(requested_profile)
+    save_scheme(state_path, current)
     apply_scheme(dynamic_target)
-    applied_message = (
+    return (
+        f"Saved current scheme: {current.short_label()}\n"
         f"Applied dynamic profile '{profile_name}': {dynamic_target.short_label()}"
     )
-    return f"{saved_message}\n{applied_message}"
 
 
 def main() -> int:
