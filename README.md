@@ -252,6 +252,56 @@ Show CLI help:
 ```bash
 caelestia-catcolors --help
 ```
+## Integration with Caelestia shell
+
+To make `caelestia-catcolors` easily accessible from the Caelestia launcher, you can add it as a custom action in your shell configuration.
+
+Edit your shell config:
+
+```bash
+~/.config/caelestia/shell.json
+```
+
+Locate the `launcher.actions` section and add the following entry:
+
+```json
+{
+  "command": [
+    "caelestia-catcolors"
+  ],
+  "dangerous": false,
+  "description": "Toggle the dynamic color scheme",
+  "enabled": true,
+  "icon": "invert_colors",
+  "name": "Catcolors"
+}
+```
+
+### Example
+
+```json
+"actions": [
+  {
+    "command": [
+      "autocomplete",
+      "calc"
+    ],
+    "name": "Calculator"
+  },
+  {
+    "command": [
+      "caelestia-catcolors"
+    ],
+    "dangerous": false,
+    "description": "Toggle the dynamic color scheme",
+    "enabled": true,
+    "icon": "invert_colors",
+    "name": "Catcolors"
+  }
+]
+```
+
+After saving the file, reload Caelestia or restart the shell if necessary.
 
 ## Example workflow
 
